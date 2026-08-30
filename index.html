@@ -1,0 +1,1039 @@
+<!DOCTYPE html>
+
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5">
+<title>قائمة المطعم</title>
+<style>
+:root {
+    --primary: #8b2f2f;
+    --primary-dark: #651f1f;
+    --bg: #f7f4ef;
+    --card: #ffffff;
+    --text: #222222;
+    --muted: #777777;
+    --border: #e3ddd5;
+    --success: #24734d;
+    --danger: #b83b3b;
+    --warning-bg: #fff3d8;
+}
+
+* {
+  box-sizing: border-box;
+  }
+
+html {
+scroll-behavior: smooth;
+}
+
+body {
+margin: 0;
+background: var(--bg);
+color: var(--text);
+font-family: Tahoma, Arial, sans-serif;
+font-size: 16px;
+line-height: 1.5;
+padding-bottom: 84px;
+overflow-x: hidden;
+}
+
+button,
+input {
+font: inherit;
+}
+
+button {
+cursor: pointer;
+}
+
+.mode-bar {
+position: sticky;
+top: 0;
+z-index: 100;
+padding: 9px 12px;
+text-align: center;
+font-size: 14px;
+background: #eee8df;
+border-bottom: 1px solid var(--border);
+}
+
+.mode-bar.dinein {
+background: #e5f3ea;
+color: #185d3b;
+}
+
+.mode-bar.delivery {
+background: #e7effa;
+color: #174f86;
+}
+
+.mode-bar.browse {
+background: var(--warning-bg);
+color: #76551a;
+}
+
+header {
+padding: 16px 12px 12px;
+background: var(--card);
+border-bottom: 1px solid var(--border);
+}
+
+header h1 {
+margin: 0 0 12px;
+text-align: center;
+font-size: 24px;
+}
+
+.search-box {
+width: 100%;
+border: 1px solid var(--border);
+border-radius: 10px;
+padding: 12px;
+background: #fff;
+color: var(--text);
+outline: none;
+}
+
+.search-box:focus {
+border-color: var(--primary);
+}
+
+.category-nav {
+position: sticky;
+top: 37px;
+z-index: 90;
+display: flex;
+gap: 7px;
+overflow-x: auto;
+white-space: nowrap;
+padding: 9px 10px;
+background: rgba(247, 244, 239, 0.97);
+border-bottom: 1px solid var(--border);
+-webkit-overflow-scrolling: touch;
+}
+
+.category-nav button {
+flex: 0 0 auto;
+border: 1px solid var(--border);
+background: #fff;
+color: var(--text);
+padding: 8px 13px;
+border-radius: 20px;
+font-size: 14px;
+}
+
+.category-nav button:hover,
+.category-nav button:focus {
+background: var(--primary);
+color: #fff;
+border-color: var(--primary);
+}
+
+main {
+max-width: 800px;
+margin: auto;
+padding: 12px;
+}
+
+.category-section {
+scroll-margin-top: 95px;
+margin-bottom: 26px;
+}
+
+.category-title {
+margin: 8px 0 12px;
+font-size: 21px;
+color: var(--primary-dark);
+}
+
+.items-grid {
+display: grid;
+grid-template-columns: 1fr;
+gap: 10px;
+}
+
+.menu-item {
+display: flex;
+flex-direction: column;
+gap: 10px;
+background: var(--card);
+border: 1px solid var(--border);
+border-radius: 12px;
+padding: 13px;
+min-width: 0;
+}
+
+.menu-item.unavailable {
+opacity: 0.55;
+}
+
+.item-content {
+min-width: 0;
+}
+
+.item-name-row {
+display: flex;
+align-items: center;
+justify-content: space-between;
+gap: 8px;
+}
+
+.item-name {
+margin: 0;
+font-size: 17px;
+overflow-wrap: anywhere;
+}
+
+.unavailable-badge {
+flex: 0 0 auto;
+padding: 3px 7px;
+background: #eee;
+color: #666;
+border-radius: 6px;
+font-size: 12px;
+}
+
+.item-description {
+margin: 5px 0;
+color: var(--muted);
+font-size: 14px;
+overflow-wrap: anywhere;
+}
+
+.item-price {
+font-weight: bold;
+color: var(--primary-dark);
+}
+
+.item-controls {
+display: flex;
+justify-content: flex-start;
+align-items: center;
+min-height: 40px;
+}
+
+.add-btn,
+.send-btn {
+border: none;
+background: var(--primary);
+color: #fff;
+border-radius: 9px;
+padding: 9px 15px;
+}
+
+.add-btn:disabled {
+background: #aaa;
+cursor: not-allowed;
+}
+
+.quantity-controls {
+display: flex;
+align-items: center;
+gap: 8px;
+}
+
+.quantity-controls button {
+width: 36px;
+height: 36px;
+border: none;
+border-radius: 8px;
+background: var(--primary);
+color: #fff;
+font-size: 20px;
+line-height: 1;
+}
+
+.quantity-value {
+min-width: 28px;
+text-align: center;
+font-weight: bold;
+}
+
+.empty-search {
+text-align: center;
+color: var(--muted);
+padding: 30px 10px;
+}
+
+.cart-bar {
+position: fixed;
+right: 0;
+bottom: 0;
+left: 0;
+z-index: 200;
+display: none;
+padding: 9px 12px;
+background: var(--primary-dark);
+color: #fff;
+box-shadow: 0 -3px 12px rgba(0, 0, 0, 0.16);
+}
+
+.cart-bar.visible {
+display: block;
+}
+
+.cart-bar button {
+width: 100%;
+border: none;
+background: transparent;
+color: inherit;
+display: flex;
+justify-content: space-between;
+align-items: center;
+gap: 10px;
+text-align: right;
+font-weight: bold;
+}
+
+.cart-overlay {
+position: fixed;
+inset: 0;
+z-index: 300;
+display: none;
+align-items: flex-end;
+background: rgba(0, 0, 0, 0.45);
+}
+
+.cart-overlay.open {
+display: flex;
+}
+
+.cart-panel {
+width: 100%;
+max-height: 88vh;
+overflow-y: auto;
+background: var(--bg);
+border-radius: 18px 18px 0 0;
+padding: 18px 12px 24px;
+}
+
+.cart-panel h2 {
+margin: 0 0 14px;
+font-size: 21px;
+}
+
+.cart-list {
+display: flex;
+flex-direction: column;
+gap: 9px;
+}
+
+.cart-item {
+background: #fff;
+border: 1px solid var(--border);
+border-radius: 10px;
+padding: 11px;
+}
+
+.cart-item-top {
+display: flex;
+justify-content: space-between;
+gap: 8px;
+margin-bottom: 9px;
+}
+
+.cart-item-name {
+font-weight: bold;
+min-width: 0;
+overflow-wrap: anywhere;
+}
+
+.cart-line-price {
+flex: 0 0 auto;
+color: var(--primary-dark);
+font-weight: bold;
+font-size: 14px;
+}
+
+.cart-item-bottom {
+display: flex;
+align-items: center;
+justify-content: space-between;
+gap: 8px;
+}
+
+.remove-btn {
+border: none;
+background: #f8e1e1;
+color: var(--danger);
+border-radius: 7px;
+padding: 7px 10px;
+}
+
+.cart-total {
+margin: 15px 0;
+padding: 12px;
+background: #fff;
+border: 1px solid var(--border);
+border-radius: 10px;
+font-size: 17px;
+font-weight: bold;
+}
+
+.delivery-form {
+display: none;
+margin: 14px 0;
+}
+
+.delivery-form.active {
+display: block;
+}
+
+.field-group {
+margin-bottom: 12px;
+}
+
+.field-group label {
+display: block;
+margin-bottom: 5px;
+font-weight: bold;
+font-size: 14px;
+}
+
+.field-group input,
+.field-group textarea {
+width: 100%;
+padding: 10px;
+border: 1px solid var(--border);
+border-radius: 8px;
+background: #fff;
+color: var(--text);
+resize: vertical;
+}
+
+.field-group input.invalid,
+.field-group textarea.invalid {
+border-color: var(--danger);
+}
+
+.field-error {
+display: none;
+margin-top: 4px;
+color: var(--danger);
+font-size: 13px;
+}
+
+.field-error.visible {
+display: block;
+}
+
+.send-btn {
+width: 100%;
+padding: 13px;
+font-weight: bold;
+font-size: 16px;
+}
+
+.browse-message {
+display: none;
+margin: 12px 0;
+padding: 11px;
+background: var(--warning-bg);
+color: #76551a;
+border-radius: 8px;
+font-size: 14px;
+}
+
+.browse-message.active {
+display: block;
+}
+
+.close-btn {
+border: none;
+background: transparent;
+color: var(--muted);
+padding: 5px;
+font-size: 15px;
+}
+
+@media (min-width: 600px) {
+.items-grid {
+grid-template-columns: repeat(2, 1fr);
+}
+
+```
+.cart-panel {
+    max-width: 700px;
+    margin: auto;
+}
+```
+
+} </style>
+
+</head>
+<body>
+
+<div id="modeBar" class="mode-bar">جارٍ تحديد وضع الطلب...</div>
+
+<header>
+    <h1>قائمة الطعام</h1>
+    <input
+        id="searchInput"
+        class="search-box"
+        type="search"
+        placeholder="ابحث عن صنف..."
+        aria-label="البحث في القائمة"
+    >
+</header>
+
+<nav id="categoryNav" class="category-nav" aria-label="أقسام القائمة"></nav>
+
+<main id="menuContainer"></main>
+
+<div id="cartBar" class="cart-bar">
+    <button type="button" id="openCartBtn" aria-label="فتح السلة">
+        <span id="cartCount">0 أصناف</span>
+        <span id="cartTotalBar">0 د.ع</span>
+    </button>
+</div>
+
+<div id="cartOverlay" class="cart-overlay" aria-hidden="true">
+    <section class="cart-panel" role="dialog" aria-modal="true" aria-labelledby="cartTitle">
+        <div class="cart-item-top">
+            <h2 id="cartTitle">ملخص الطلب</h2>
+            <button type="button" id="closeCartBtn" class="close-btn">إغلاق</button>
+        </div>
+
+```
+    <div id="cartList" class="cart-list"></div>
+
+    <div id="cartTotal" class="cart-total"></div>
+
+    <div id="deliveryForm" class="delivery-form">
+        <div class="field-group">
+            <label for="customerName">الاسم</label>
+            <input id="customerName" type="text" autocomplete="name">
+            <div id="nameError" class="field-error">يرجى إدخال الاسم.</div>
+        </div>
+
+        <div class="field-group">
+            <label for="customerAddress">العنوان</label>
+            <textarea id="customerAddress" rows="3"></textarea>
+            <div id="addressError" class="field-error">يرجى إدخال العنوان.</div>
+        </div>
+
+        <div class="field-group">
+            <label for="customerPhone">رقم الهاتف</label>
+            <input id="customerPhone" type="tel" inputmode="tel" autocomplete="tel">
+            <div id="phoneError" class="field-error">يرجى إدخال رقم الهاتف.</div>
+        </div>
+    </div>
+
+    <div id="browseMessage" class="browse-message">
+        أنت الآن في وضع التصفح فقط. استخدم رابط طاولة أو رابط التوصيل لإرسال الطلب.
+    </div>
+
+    <button type="button" id="sendOrderBtn" class="send-btn">إرسال الطلب عبر واتساب</button>
+</section>
+```
+
+</div>
+
+<script>
+const MENU = [
+    {
+        category: "مقبلات",
+        items: [
+            { name: "حمص بالطحينة", description: "حمص كريمي مع الطحينة وزيت الزيتون.", price: 5000, available: true },
+            { name: "متبل باذنجان", description: "باذنجان مشوي مع طحينة وتوابل خفيفة.", price: 5500, available: true },
+            { name: "تبولة", description: "بقدونس طازج وطماطم وبرغل وعصير ليمون.", price: 4000, available: true },
+            { name: "بطاطا مقلية", description: "بطاطا مقرمشة تقدم ساخنة.", price: 4500, available: true },
+            { name: "ورق عنب", description: "أوراق عنب محشوة بالأرز والتوابل.", price: 6000, available: false },
+            { name: "كبة مقلية", description: "كبة محشوة باللحم والبصل والتوابل.", price: 6500, available: true }
+        ]
+    },
+    {
+        category: "أطباق رئيسية",
+        items: [
+            { name: "برياني دجاج", description: "أرز بسمتي متبل مع قطع دجاج.", price: 12000, available: true },
+            { name: "دولمة عراقية", description: "تشكيلة خضار وأوراق محشوة بالأرز واللحم.", price: 14000, available: true },
+            { name: "قوزي لحم", description: "لحم طري يقدم مع أرز متبل.", price: 18000, available: true },
+            { name: "تمن باقلاء", description: "أرز عراقي مع الباقلاء والشبت.", price: 8000, available: true },
+            { name: "دجاج مسحب", description: "قطع دجاج متبلة مع بطاطا وصوص.", price: 13000, available: false },
+            { name: "مرق بامية", description: "بامية مطبوخة مع اللحم وصلصة الطماطم.", price: 11000, available: true }
+        ]
+    },
+    {
+        category: "مشاوي",
+        items: [
+            { name: "كباب لحم", description: "أسياخ لحم مشوي متبلة على الفحم.", price: 15000, available: true },
+            { name: "كباب دجاج", description: "أسياخ دجاج طرية بتتبيلة خاصة.", price: 13000, available: true },
+            { name: "تكة لحم", description: "قطع لحم مشوية على الفحم.", price: 17000, available: true },
+            { name: "نصف دجاج مشوي", description: "دجاج مشوي بتتبيلة المطعم الخاصة.", price: 14000, available: true },
+            { name: "طبق مشاوي مشكل", description: "تشكيلة من الكباب والتكة والدجاج.", price: 25000, available: true },
+            { name: "أوصال لحم", description: "قطع لحم مشوية تقدم مع الخبز والخضار.", price: 19000, available: false }
+        ]
+    },
+    {
+        category: "حلويات",
+        items: [
+            { name: "كنافة", description: "كنافة ساخنة محشوة بالجبن والقطر.", price: 7000, available: true },
+            { name: "بقلاوة", description: "طبقات مقرمشة بالمكسرات والقطر.", price: 6000, available: true },
+            { name: "كيك شوكولاتة", description: "كيك طري بطبقة شوكولاتة غنية.", price: 5500, available: true },
+            { name: "أم علي", description: "حلوى دافئة بالحليب والمكسرات.", price: 6500, available: true },
+            { name: "مهلبية", description: "حلوى حليب خفيفة بماء الورد.", price: 4000, available: false },
+            { name: "آيس كريم", description: "ثلاث نكهات مختارة تقدم باردة.", price: 5000, available: true }
+        ]
+    },
+    {
+        category: "مشروبات",
+        items: [
+            { name: "بيبسي", description: "مشروب غازي بارد.", price: 1500, available: true },
+            { name: "سفن أب", description: "مشروب غازي بارد بنكهة الليمون.", price: 1500, available: true },
+            { name: "ماء معدني", description: "مياه شرب باردة.", price: 1000, available: true },
+            { name: "عصير برتقال طازج", description: "عصير برتقال طازج بدون إضافات.", price: 3500, available: true },
+            { name: "عصير ليمون ونعناع", description: "ليمون طازج مع نعناع مثلج.", price: 4000, available: true },
+            { name: "شاي عراقي", description: "شاي ساخن يقدم بالطريقة العراقية.", price: 1500, available: false }
+        ]
+    }
+];
+
+/* WhatsApp number must contain the international country code and digits only. */
+const PHONE = "9647705571566";
+
+/* Maximum valid table number accepted from the URL parameter t. */
+const MAX_TABLES = 50;
+
+const cart = {};
+const params = new URLSearchParams(window.location.search);
+
+function getOrderMode() {
+    const tableValue = params.get("t");
+    const deliveryValue = params.get("d");
+
+    if (tableValue !== null) {
+        const tableNumber = Number(tableValue);
+
+        if (
+            Number.isInteger(tableNumber) &&
+            tableNumber > 0 &&
+            tableNumber <= MAX_TABLES &&
+            String(tableNumber) === tableValue
+        ) {
+            return { type: "dinein", table: tableNumber };
+        }
+    }
+
+    if (deliveryValue === "1") {
+        return { type: "delivery" };
+    }
+
+    return { type: "browse" };
+}
+
+const orderMode = getOrderMode();
+
+const menuContainer = document.getElementById("menuContainer");
+const categoryNav = document.getElementById("categoryNav");
+const searchInput = document.getElementById("searchInput");
+const cartBar = document.getElementById("cartBar");
+const cartCount = document.getElementById("cartCount");
+const cartTotalBar = document.getElementById("cartTotalBar");
+const cartOverlay = document.getElementById("cartOverlay");
+const cartList = document.getElementById("cartList");
+const cartTotal = document.getElementById("cartTotal");
+const deliveryForm = document.getElementById("deliveryForm");
+const browseMessage = document.getElementById("browseMessage");
+const sendOrderBtn = document.getElementById("sendOrderBtn");
+
+function formatPrice(price) {
+    return new Intl.NumberFormat("en-US").format(price) + " د.ع";
+}
+
+function escapeHtml(value) {
+    return String(value)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+}
+
+function getItem(categoryIndex, itemIndex) {
+    return MENU[categoryIndex].items[itemIndex];
+}
+
+function getCartKey(categoryIndex, itemIndex) {
+    return categoryIndex + "-" + itemIndex;
+}
+
+function renderModeBar() {
+    const modeBar = document.getElementById("modeBar");
+
+    modeBar.className = "mode-bar " + orderMode.type;
+
+    if (orderMode.type === "dinein") {
+        modeBar.textContent = "وضع الطلب: صالة — الطاولة رقم " + orderMode.table;
+    } else if (orderMode.type === "delivery") {
+        modeBar.textContent = "وضع الطلب: توصيل";
+    } else {
+        modeBar.textContent = "وضع التصفح فقط — الإرسال غير متاح من هذا الرابط";
+    }
+}
+
+function renderNavigation() {
+    categoryNav.innerHTML = MENU.map(function(category, categoryIndex) {
+        return '<button type="button" data-target="category-' + categoryIndex + '">' +
+            escapeHtml(category.category) +
+            "</button>";
+    }).join("");
+
+    categoryNav.querySelectorAll("button").forEach(function(button) {
+        button.addEventListener("click", function() {
+            const target = document.getElementById(button.dataset.target);
+            if (target) {
+                target.scrollIntoView({ behavior: "smooth", block: "start" });
+            }
+        });
+    });
+}
+
+function renderMenu(filterText) {
+    const normalizedFilter = filterText.trim().toLowerCase();
+    let html = "";
+    let visibleItems = 0;
+
+    MENU.forEach(function(category, categoryIndex) {
+        const itemHtml = category.items.map(function(item, itemIndex) {
+            const matches = !normalizedFilter ||
+                item.name.toLowerCase().includes(normalizedFilter) ||
+                item.description.toLowerCase().includes(normalizedFilter);
+
+            if (!matches) {
+                return "";
+            }
+
+            visibleItems++;
+
+            const key = getCartKey(categoryIndex, itemIndex);
+            const quantity = cart[key] || 0;
+
+            let controls = "";
+
+            if (!item.available) {
+                controls = '<button class="add-btn" type="button" disabled>غير متوفر</button>';
+            } else if (quantity === 0) {
+                controls =
+                    '<button class="add-btn" type="button" data-action="add" data-category="' +
+                    categoryIndex + '" data-item="' + itemIndex + '">إضافة</button>';
+            } else {
+                controls =
+                    '<div class="quantity-controls">' +
+                        '<button type="button" aria-label="زيادة الكمية" data-action="increase" data-category="' +
+                        categoryIndex + '" data-item="' + itemIndex + '">+</button>' +
+                        '<span class="quantity-value">' + quantity + "</span>" +
+                        '<button type="button" aria-label="تقليل الكمية" data-action="decrease" data-category="' +
+                        categoryIndex + '" data-item="' + itemIndex + '">−</button>' +
+                    "</div>";
+            }
+
+            return (
+                '<article class="menu-item' + (!item.available ? " unavailable" : "") + '">' +
+                    '<div class="item-content">' +
+                        '<div class="item-name-row">' +
+                            '<h3 class="item-name">' + escapeHtml(item.name) + "</h3>" +
+                            (!item.available ? '<span class="unavailable-badge">غير متوفر</span>' : "") +
+                        "</div>" +
+                        '<p class="item-description">' + escapeHtml(item.description) + "</p>" +
+                        '<div class="item-price">' + formatPrice(item.price) + "</div>" +
+                    "</div>" +
+                    '<div class="item-controls">' + controls + "</div>" +
+                "</article>"
+            );
+        }).join("");
+
+        if (itemHtml) {
+            html +=
+                '<section id="category-' + categoryIndex + '" class="category-section">' +
+                    '<h2 class="category-title">' + escapeHtml(category.category) + "</h2>" +
+                    '<div class="items-grid">' + itemHtml + "</div>" +
+                "</section>";
+        }
+    });
+
+    if (visibleItems === 0) {
+        html = '<div class="empty-search">لا توجد أصناف مطابقة للبحث.</div>';
+    }
+
+    menuContainer.innerHTML = html;
+
+    menuContainer.querySelectorAll("[data-action]").forEach(function(button) {
+        button.addEventListener("click", function() {
+            changeQuantity(
+                Number(button.dataset.category),
+                Number(button.dataset.item),
+                button.dataset.action
+            );
+        });
+    });
+}
+
+function changeQuantity(categoryIndex, itemIndex, action) {
+    const item = getItem(categoryIndex, itemIndex);
+
+    if (!item.available) {
+        return;
+    }
+
+    const key = getCartKey(categoryIndex, itemIndex);
+    const currentQuantity = cart[key] || 0;
+
+    if (action === "add" || action === "increase") {
+        cart[key] = currentQuantity + 1;
+    }
+
+    if (action === "decrease") {
+        const nextQuantity = currentQuantity - 1;
+
+        if (nextQuantity <= 0) {
+            delete cart[key];
+        } else {
+            cart[key] = nextQuantity;
+        }
+    }
+
+    renderMenu(searchInput.value);
+    updateCartBar();
+
+    if (cartOverlay.classList.contains("open")) {
+        renderCart();
+    }
+}
+
+function getCartEntries() {
+    const entries = [];
+
+    Object.keys(cart).forEach(function(key) {
+        const parts = key.split("-");
+        const categoryIndex = Number(parts[0]);
+        const itemIndex = Number(parts[1]);
+        const quantity = cart[key];
+
+        if (quantity > 0) {
+            const item = getItem(categoryIndex, itemIndex);
+
+            entries.push({
+                key: key,
+                categoryIndex: categoryIndex,
+                itemIndex: itemIndex,
+                quantity: quantity,
+                item: item
+            });
+        }
+    });
+
+    return entries;
+}
+
+function getCartItemCount() {
+    return getCartEntries().reduce(function(total, entry) {
+        return total + entry.quantity;
+    }, 0);
+}
+
+function getCartTotal() {
+    return getCartEntries().reduce(function(total, entry) {
+        return total + entry.item.price * entry.quantity;
+    }, 0);
+}
+
+function updateCartBar() {
+    const count = getCartItemCount();
+    const total = getCartTotal();
+
+    if (count > 0) {
+        cartBar.classList.add("visible");
+    } else {
+        cartBar.classList.remove("visible");
+    }
+
+    cartCount.textContent = count + (count === 1 ? " صنف" : " أصناف");
+    cartTotalBar.textContent = formatPrice(total);
+}
+
+function renderCart() {
+    const entries = getCartEntries();
+
+    if (entries.length === 0) {
+        closeCart();
+        return;
+    }
+
+    cartList.innerHTML = entries.map(function(entry) {
+        const lineTotal = entry.quantity * entry.item.price;
+
+        return (
+            '<div class="cart-item">' +
+                '<div class="cart-item-top">' +
+                    '<span class="cart-item-name">' + escapeHtml(entry.item.name) + "</span>" +
+                    '<span class="cart-line-price">' + formatPrice(lineTotal) + "</span>" +
+                "</div>" +
+                '<div class="cart-item-bottom">' +
+                    '<div class="quantity-controls">' +
+                        '<button type="button" data-cart-action="increase" data-category="' +
+                        entry.categoryIndex + '" data-item="' + entry.itemIndex + '">+</button>' +
+                        '<span class="quantity-value">' + entry.quantity + "</span>" +
+                        '<button type="button" data-cart-action="decrease" data-category="' +
+                        entry.categoryIndex + '" data-item="' + entry.itemIndex + '">−</button>' +
+                    "</div>" +
+                    '<button type="button" class="remove-btn" data-cart-action="remove" data-category="' +
+                    entry.categoryIndex + '" data-item="' + entry.itemIndex + '">حذف</button>' +
+                "</div>" +
+            "</div>"
+        );
+    }).join("");
+
+    cartTotal.textContent = "المجموع الكلي: " + formatPrice(getCartTotal());
+
+    deliveryForm.classList.toggle("active", orderMode.type === "delivery");
+    browseMessage.classList.toggle("active", orderMode.type === "browse");
+    sendOrderBtn.style.display = orderMode.type === "browse" ? "none" : "block";
+
+    cartList.querySelectorAll("[data-cart-action]").forEach(function(button) {
+        button.addEventListener("click", function() {
+            const categoryIndex = Number(button.dataset.category);
+            const itemIndex = Number(button.dataset.item);
+            const action = button.dataset.cartAction;
+            const key = getCartKey(categoryIndex, itemIndex);
+
+            if (action === "remove") {
+                delete cart[key];
+                renderMenu(searchInput.value);
+                updateCartBar();
+                renderCart();
+                return;
+            }
+
+            changeQuantity(categoryIndex, itemIndex, action);
+        });
+    });
+}
+
+function openCart() {
+    if (getCartItemCount() === 0) {
+        return;
+    }
+
+    renderCart();
+    cartOverlay.classList.add("open");
+    cartOverlay.setAttribute("aria-hidden", "false");
+}
+
+function closeCart() {
+    cartOverlay.classList.remove("open");
+    cartOverlay.setAttribute("aria-hidden", "true");
+}
+
+function clearFieldErrors() {
+    document.querySelectorAll(".field-error").forEach(function(error) {
+        error.classList.remove("visible");
+    });
+
+    document.querySelectorAll(".field-group input, .field-group textarea").forEach(function(field) {
+        field.classList.remove("invalid");
+    });
+}
+
+function validateDeliveryForm() {
+    clearFieldErrors();
+
+    const name = document.getElementById("customerName");
+    const address = document.getElementById("customerAddress");
+    const phone = document.getElementById("customerPhone");
+
+    let valid = true;
+
+    if (!name.value.trim()) {
+        name.classList.add("invalid");
+        document.getElementById("nameError").classList.add("visible");
+        valid = false;
+    }
+
+    if (!address.value.trim()) {
+        address.classList.add("invalid");
+        document.getElementById("addressError").classList.add("visible");
+        valid = false;
+    }
+
+    if (!phone.value.trim()) {
+        phone.classList.add("invalid");
+        document.getElementById("phoneError").classList.add("visible");
+        valid = false;
+    }
+
+    return valid;
+}
+
+function sendOrder() {
+    const entries = getCartEntries();
+
+    if (entries.length === 0 || orderMode.type === "browse") {
+        return;
+    }
+
+    if (orderMode.type === "delivery" && !validateDeliveryForm()) {
+        return;
+    }
+
+    const lines = [];
+
+    if (orderMode.type === "dinein") {
+        lines.push("نوع الطلب: صالة - الطاولة رقم " + orderMode.table);
+    } else {
+        lines.push("نوع الطلب: توصيل");
+    }
+
+    lines.push("");
+    lines.push("تفاصيل الطلب:");
+
+    entries.forEach(function(entry) {
+        const lineTotal = entry.quantity * entry.item.price;
+
+        lines.push(
+            entry.quantity + " × " +
+            entry.item.name +
+            " — " +
+            formatPrice(lineTotal)
+        );
+    });
+
+    lines.push("");
+    lines.push("المجموع الكلي: " + formatPrice(getCartTotal()));
+
+    if (orderMode.type === "delivery") {
+        lines.push("");
+        lines.push("الاسم: " + document.getElementById("customerName").value.trim());
+        lines.push("العنوان: " + document.getElementById("customerAddress").value.trim());
+        lines.push("الهاتف: " + document.getElementById("customerPhone").value.trim());
+    }
+
+    const message = lines.join("\n");
+    const whatsappUrl = "https://wa.me/" + PHONE + "?text=" + encodeURIComponent(message);
+
+    window.location.href = whatsappUrl;
+}
+
+searchInput.addEventListener("input", function() {
+    renderMenu(searchInput.value);
+});
+
+document.getElementById("openCartBtn").addEventListener("click", openCart);
+document.getElementById("closeCartBtn").addEventListener("click", closeCart);
+
+cartOverlay.addEventListener("click", function(event) {
+    if (event.target === cartOverlay) {
+        closeCart();
+    }
+});
+
+sendOrderBtn.addEventListener("click", sendOrder);
+
+renderModeBar();
+renderNavigation();
+renderMenu("");
+updateCartBar();
+</script>
+
+</body>
+</html>
